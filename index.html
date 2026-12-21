@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#183 Recipe Manager Pro - Advanced</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#1d4a32"/><circle cx="24" cy="24" r="16.5" fill="none" stroke="#f3e5c8" stroke-width="1.6"/><path d="M17 30c0-6 3-11 8-13-1 6-3 11-8 13zm0 0c5 1 10-1 13-5" fill="none" stroke="#e8a34c" stroke-width="2.4" stroke-linecap="round"/><path d="M16 33h16" stroke="#f3e5c8" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <div>
+      <h1>Recipe Manager Pro</h1>
+      <p class="sub">Project #183 | Advanced | Kitchen notebook</p>
+    </div>
+  </div>
+  <div class="head-stats" aria-label="Recipe statistics">
+    <div><strong id="statTotal">0</strong><span>Recipes</span></div>
+    <div><strong id="statVeg">0</strong><span>Veg</span></div>
+    <div><strong id="statFav">0</strong><span>Favourites</span></div>
+    <div><strong id="statAvg">0 min</strong><span>Avg. time</span></div>
+  </div>
+</header>
+
+<div class="banner">Sample recipes are demo data saved only in this browser. Add your own recipes - nothing is uploaded anywhere.</div>
+
+<main class="layout">
+  <aside class="col-side">
+    <section class="panel">
+      <h2>Find a recipe</h2>
+      <label class="fld">Search title or ingredient
+        <input id="search" type="search" placeholder="e.g. paneer, biryani, dal">
+      </label>
+      <div class="row2">
+        <label class="fld">Category
+          <select id="filterCategory"><option value="">All categories</option></select>
+        </label>
+        <label class="fld">Cuisine
+          <select id="filterCuisine"><option value="">All cuisines</option></select>
+        </label>
+      </div>
+      <div class="row2">
+        <label class="fld">Diet
+          <select id="filterDiet">
+            <option value="">Veg and non-veg</option>
+            <option value="veg">Veg only</option>
+            <option value="non-veg">Non-veg only</option>
+            <option value="egg">Contains egg</option>
+          </select>
+        </label>
+        <label class="fld">Max time (minutes)
+          <input id="filterTime" type="number" min="1" max="600" placeholder="Any">
+        </label>
+      </div>
+      <label class="fld">Sort by
+        <select id="sortBy">
+          <option value="newest">Newest first</option>
+          <option value="name">Name A to Z</option>
+          <option value="time">Quickest first</option>
+          <option value="rating">Highest rated</option>
+        </select>
+      </label>
+      <label class="chk"><input id="favOnly" type="checkbox"> Favourites only</label>
+      <button id="btnClearFilters" type="button" class="btn ghost">Clear filters</button>
+      <p id="resultCount" class="muted small" role="status"></p>
+    </section>
+
+    <section class="panel timer-panel">
+      <h2>Cooking timer</h2>
+      <div class="timer-face" id="timerFace">00:00</div>
+      <div class="timer-bar"><div id="timerProgress"></div></div>
+      <div class="row2">
+        <label class="fld">Minutes
+          <input id="timerMin" type="number" min="0" max="240" value="10">
+        </label>
+        <label class="fld">Seconds
+          <input id="timerSec" type="number" min="0" max="59" value="0">
+        </label>
+      </div>
+      <div class="btn-row">
+        <button id="btnTimerStart" type="button" class="btn">Start</button>
+        <button id="btnTimerPause" type="button" class="btn ghost">Pause</button>
+        <button id="btnTimerReset" type="button" class="btn ghost">Reset</button>
+      </div>
+      <p id="timerMsg" class="msg" role="status"></p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Shopping list</h2><span id="shopCount" class="pill">0 items</span></div>
+      <div id="shopList"></div>
+      <p id="shopEmpty" class="muted small">Open a recipe and use "Add ingredients to shopping list".</p>
+      <div class="btn-row">
+        <button id="btnShopClearDone" type="button" class="btn ghost small-btn">Clear ticked</button>
+        <button id="btnShopDownload" type="button" class="btn ghost small-btn">Download list</button>
+      </div>
+    </section>
+  </aside>
+
+  <section class="col-main">
+    <section class="panel">
+      <div class="panel-head wrap">
+        <h2>Recipes</h2>
+        <div class="btn-row">
+          <button id="btnExport" type="button" class="btn ghost small-btn">Export JSON</button>
+          <label class="btn ghost small-btn file-btn">Import JSON<input id="importFile" type="file" accept=".json,application/json" hidden></label>
+          <button id="btnNew" type="button" class="btn small-btn">Add recipe</button>
+        </div>
+      </div>
+      <div id="recipeGrid" class="grid"></div>
+      <p id="gridEmpty" class="muted" hidden>No recipe matches. Try clearing filters, or add a new recipe.</p>
+    </section>
+
+    <section class="panel" id="detailPanel" hidden>
+      <div class="panel-head wrap">
+        <div>
+          <h2 id="dTitle">Recipe</h2>
+          <p id="dMeta" class="muted small"></p>
+        </div>
+        <div class="btn-row">
+          <button id="btnFav" type="button" class="btn ghost small-btn">Mark favourite</button>
+          <button id="btnEdit" type="button" class="btn ghost small-btn">Edit</button>
+          <button id="btnDelete" type="button" class="btn danger small-btn">Delete</button>
+        </div>
+      </div>
+      <div class="scale-row">
+        <span>Servings:</span>
+        <button id="btnScaleDown" type="button" class="stepper" aria-label="Reduce servings">-</button>
+        <strong id="scaleServings">2</strong>
+        <button id="btnScaleUp" type="button" class="stepper" aria-label="Increase servings">+</button>
+        <span id="scaleNote" class="muted small"></span>
+        <button id="btnToShop" type="button" class="btn small-btn push">Add ingredients to shopping list</button>
+      </div>
+      <h3>Ingredients</h3>
+      <ul id="dIngredients" class="ing-list"></ul>
+      <h3>Method</h3>
+      <ol id="dSteps" class="step-list"></ol>
+      <p id="dNotes" class="notes"></p>
+    </section>
+
+    <section class="panel" id="formPanel" hidden>
+      <h2 id="formTitle">Add recipe</h2>
+      <form id="recipeForm" novalidate>
+        <label class="fld">Recipe title *
+          <input id="fTitle" type="text" maxlength="80" placeholder="e.g. Tadipatri Chicken Curry">
+        </label>
+        <div class="row3">
+          <label class="fld">Category *
+            <select id="fCategory">
+              <option>Main Course</option><option>Breakfast</option><option>Snacks</option>
+              <option>Dessert</option><option>Beverage</option><option>Bread and Rice</option><option>Salad and Sides</option>
+            </select>
+          </label>
+          <label class="fld">Cuisine *
+            <input id="fCuisine" type="text" maxlength="40" placeholder="e.g. Andhra, Punjabi">
+          </label>
+          <label class="fld">Diet *
+            <select id="fDiet">
+              <option value="veg">Veg</option><option value="non-veg">Non-veg</option><option value="egg">Contains egg</option>
+            </select>
+          </label>
+        </div>
+        <div class="row3">
+          <label class="fld">Time (minutes) *
+            <input id="fTime" type="number" min="1" max="600" placeholder="e.g. 45">
+          </label>
+          <label class="fld">Servings *
+            <input id="fServings" type="number" min="1" max="50" placeholder="e.g. 4">
+          </label>
+          <label class="fld">Difficulty
+            <select id="fDifficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select>
+          </label>
+        </div>
+        <label class="fld">Your rating (1 to 5)
+          <input id="fRating" type="number" min="1" max="5" step="1" value="4">
+        </label>
+        <label class="fld">Ingredients * - one per line, format: name | quantity | unit
+          <textarea id="fIngredients" rows="7" placeholder="Paneer | 250 | g&#10;Onion | 2 | pcs&#10;Turmeric powder | 0.5 | tsp"></textarea>
+        </label>
+        <label class="fld">Method steps * - one step per line
+          <textarea id="fSteps" rows="6" placeholder="Heat oil in a kadai.&#10;Add onions and fry till golden."></textarea>
+        </label>
+        <label class="fld">Notes (optional)
+          <textarea id="fNotes" rows="2" maxlength="400" placeholder="Serving idea, storage tip, family tweak..."></textarea>
+        </label>
+        <p id="formError" class="msg error" role="alert"></p>
+        <div class="btn-row">
+          <button type="submit" class="btn" id="btnSave">Save recipe</button>
+          <button type="button" class="btn ghost" id="btnCancelForm">Cancel</button>
+        </div>
+      </form>
+    </section>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>Recipe Manager Pro - Project #183 - Advanced</span>
+  <span class="credit">Built by MITHAIGHAR TOUFIQ</span>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
